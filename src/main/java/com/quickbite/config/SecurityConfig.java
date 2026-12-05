@@ -60,6 +60,7 @@ public class SecurityConfig {
 
             	 // Promo Coupons
             	    .requestMatchers(HttpMethod.GET, "/api/coupons/active").permitAll()
+            	    .requestMatchers(HttpMethod.GET, "/api/reviews/restaurant/**").permitAll()
             	    .requestMatchers(HttpMethod.POST, "/api/coupons/validate").authenticated()
             	    .requestMatchers(HttpMethod.GET, "/api/coupons").hasRole("ADMIN")
             	    .requestMatchers(HttpMethod.POST, "/api/coupons").hasRole("ADMIN")
