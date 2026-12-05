@@ -1,5 +1,9 @@
 package com.quickbite.service;
 
+import java.util.HashMap;
+import java.util.Map;
+import org.springframework.messaging.simp.SimpMessagingTemplate;
+
 import java.time.LocalDateTime;
 import java.util.HashMap;
 import java.util.List;
@@ -39,10 +43,12 @@ public class OrderService {
 	private final PaymentRepository paymentRepository;
 	private final AddressRepository addressRepository;
 	private final CouponService couponService;
+	private final SimpMessagingTemplate messagingTemplate;
 
 	public OrderService(OrderRepository orderRepository, OrderItemRepository orderItemRepository,
 			CartItemRepository cartItemRepository, UserRepository userRepository, PaymentRepository paymentRepository,
-			AddressRepository addressRepository, CouponService couponService) {
+			AddressRepository addressRepository, CouponService couponService,
+			SimpMessagingTemplate messagingTemplate) {
 
 		this.orderRepository = orderRepository;
 		this.orderItemRepository = orderItemRepository;
@@ -51,6 +57,7 @@ public class OrderService {
 		this.paymentRepository = paymentRepository;
 		this.addressRepository = addressRepository;
 		this.couponService = couponService;
+		this.messagingTemplate = messagingTemplate;
 	}
 
 	@Transactional
@@ -107,6 +114,8 @@ public class OrderService {
 
 		// Save order first to generate order ID
 		Order savedOrder = orderRepository.save(order);
+		
+		broadcastOrderEvent(savedOrder, "ORDER_PLACED", "New order #QB-" + savedOrder.getId() + " placed!");
 
 		// STEP 7: Convert CartItems into OrderItems
 		for (CartItem cartItem : cartItems) {
@@ -270,6 +279,12 @@ public class OrderService {
 
 		// STEP 7: Save update order
 		Order updatedOrder = orderRepository.save(order);
+		
+		broadcastOrderEvent(
+		        updatedOrder,
+		        "STATUS_UPDATED",
+		        "Order #QB-" + updatedOrder.getId() + " is now " + updatedOrder.getStatus().name().replace("_", " ")
+		);
 
 		// STEP 8: Return response
 		return convertToResponse(updatedOrder);
@@ -300,6 +315,8 @@ public class OrderService {
 		order.setStatus(OrderStatus.CANCELLED);
 
 		Order updatedOrder = orderRepository.save(order);
+		
+		broadcastOrderEvent(order, "ORDER_CANCELLED", "Order #QB-" + order.getId() + " was cancelled.");
 
 		// Step:6 Return updated response
 		return convertToResponse(updatedOrder);
@@ -360,5 +377,20 @@ public class OrderService {
 		result.put("riderLng", order.getRiderLng());
 		return result;
 	}
+	
+	private void broadcastOrderEvent(Order order, String eventType, String message) {
+        Map<String, Object> payload = new HashMap<>();
+        payload.put("orderId", order.getId());
+        payload.put("userId", order.getUser().getId());
+        payload.put("status", order.getStatus().name());
+        payload.put("totalAmount", order.getTotalAmount());
+        payload.put("eventType", eventType);
+        payload.put("message", message);
+
+        // Push instantly to the specific customer
+        messagingTemplate.convertAndSend("/topic/orders/user/" + order.getUser().getId(),(Object) payload);
+        // Push instantly to Admin & Partner dashboards
+        messagingTemplate.convertAndSend("/topic/orders/admin", (Object) payload);
+    }
 
 }
