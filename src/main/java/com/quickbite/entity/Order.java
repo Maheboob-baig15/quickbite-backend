@@ -39,12 +39,31 @@ public class Order {
 	
 	private Double riderLat;
     private Double riderLng;
+    
+    private String couponCode;
+    private Double discountAmount = 0.0;
 
+   
 
 
 	public Order() {
 		
 	}
+	
+	 public String getCouponCode() {
+		 return couponCode; 
+		 }
+	 public void setCouponCode(String couponCode) { 
+		 this.couponCode = couponCode;
+		 }
+
+	 public Double getDiscountAmount() { 
+		 return discountAmount; 
+		 }
+	 public void setDiscountAmount(Double discountAmount) { 
+		 this.discountAmount = discountAmount;
+		 }
+
 	
     public Double getRiderLat() { 
     	return riderLat; 

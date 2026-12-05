@@ -58,6 +58,14 @@ public class SecurityConfig {
             	    .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
             	    .requestMatchers(HttpMethod.PUT, "/api/orders/*/location").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
 
+            	 // Promo Coupons
+            	    .requestMatchers(HttpMethod.GET, "/api/coupons/active").permitAll()
+            	    .requestMatchers(HttpMethod.POST, "/api/coupons/validate").authenticated()
+            	    .requestMatchers(HttpMethod.GET, "/api/coupons").hasRole("ADMIN")
+            	    .requestMatchers(HttpMethod.POST, "/api/coupons").hasRole("ADMIN")
+            	    .requestMatchers(HttpMethod.PATCH, "/api/coupons/**").hasRole("ADMIN")
+            	    .requestMatchers(HttpMethod.DELETE, "/api/coupons/**").hasRole("ADMIN")
+            	    
             	    .anyRequest().authenticated()
             	)
             .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class);

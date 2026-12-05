@@ -11,6 +11,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.quickbite.dto.OrderDetailsResponse;
@@ -34,14 +35,16 @@ public class OrderController {
 	//PLACE ORDER
 	
 	@PostMapping("/{userId}/{addressId}")
-	public ResponseEntity<OrderResponse> placeOrder(@PathVariable int userId, @PathVariable int addressId) {
+	public ResponseEntity<?> placeOrder(@PathVariable int userId, 
+			@PathVariable int addressId,
+			@RequestParam(required = false) String couponCode) {
 		
 		  System.out.println("PLACE ORDER CONTROLLER HIT");
 		    System.out.println("User ID: " + userId);
 		    System.out.println("Address ID: " + addressId);
 		    
 		    
-		OrderResponse response = orderService.PlaceOrder(userId, addressId);
+		OrderResponse response = orderService.PlaceOrder(userId, addressId,couponCode);
 		
 		return ResponseEntity
 				.status(HttpStatus.CREATED)
