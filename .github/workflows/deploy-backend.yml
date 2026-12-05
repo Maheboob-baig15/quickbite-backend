@@ -43,7 +43,14 @@ jobs:
             mv /opt/quickbite/incoming/*.jar /opt/quickbite/app.jar
             rm -rf /opt/quickbite/incoming
             sudo systemctl restart quickbite
-            sleep 15
-            sudo systemctl is-active --quiet quickbite
-            curl -sf http://127.0.0.1:8080/api/restaurants > /dev/null
-            echo "Backend deployed and healthy!"
+            for i in $(seq 1 20); do
+              if curl -sf http://127.0.0.1:8080/api/restaurants > /dev/null; then
+                echo "Backend deployed and healthy!"
+                exit 0
+              fi
+              echo "Waiting for Spring Boot to start... ($i/20)"
+              sleep 3
+            done
+            echo "Health check timed out!"
+            sudo journalctl -u quickbite -n 30 --no-pager
+            exit 1
