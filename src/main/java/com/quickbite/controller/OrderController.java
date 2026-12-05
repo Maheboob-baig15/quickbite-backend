@@ -35,7 +35,7 @@ public class OrderController {
 	//PLACE ORDER
 	
 	@PostMapping("/{userId}/{addressId}")
-	public ResponseEntity<?> placeOrder(@PathVariable int userId, 
+	public ResponseEntity<OrderResponse> placeOrder(@PathVariable int userId, 
 			@PathVariable int addressId,
 			@RequestParam(required = false) String couponCode) {
 		
