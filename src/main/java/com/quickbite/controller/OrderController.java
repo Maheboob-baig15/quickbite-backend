@@ -20,16 +20,21 @@ import com.quickbite.dto.OrderTrackingResponse;
 import com.quickbite.dto.UpdateOrderStatusRequest;
 import com.quickbite.service.OrderService;
 
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+import com.quickbite.service.InvoiceService;
+
 @RestController
 @RequestMapping("/api/orders")
 public class OrderController {
 
 	private final OrderService orderService;
-	
+	private final InvoiceService invoiceService;
 	
 
-	public OrderController(OrderService orderService) {
+	public OrderController(OrderService orderService,InvoiceService invoiceService) {
 		this.orderService = orderService;
+		this.invoiceService = invoiceService;
 	}
 	
 	//PLACE ORDER
@@ -112,6 +117,13 @@ public class OrderController {
         return ResponseEntity.ok(orderService.getOrderLocation(orderId));
     }
 	
-	
+    @GetMapping("/{orderId}/invoice")
+    public ResponseEntity<byte[]> downloadInvoice(@PathVariable int orderId) {
+        byte[] pdfBytes = invoiceService.generateInvoicePdf(orderId);
+        return ResponseEntity.ok()
+                .header(HttpHeaders.CONTENT_DISPOSITION, "attachment; filename=QuickBite-Invoice-QB-" + orderId + ".pdf")
+                .contentType(MediaType.APPLICATION_PDF)
+                .body(pdfBytes);
+    }
 	
 }
