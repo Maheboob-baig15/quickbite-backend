@@ -58,6 +58,7 @@ public class SecurityConfig {
             	    .requestMatchers(HttpMethod.GET, "/api/orders").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
             	    .requestMatchers(HttpMethod.PUT, "/api/orders/*/status").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
             	    .requestMatchers(HttpMethod.PUT, "/api/orders/*/location").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
+            	    .requestMatchers(HttpMethod.GET, "/api/analytics/**").hasAnyRole("RESTAURANT_OWNER", "ADMIN")
 
             	 // Promo Coupons
             	    .requestMatchers(HttpMethod.GET, "/api/coupons/active").permitAll()
